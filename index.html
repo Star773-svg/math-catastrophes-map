@@ -4,64 +4,178 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Математические ошибки, приведшие к катастрофам</title>
-    
-    <!-- Подключаем стили Leaflet -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
     <style>
         body { margin: 0; padding: 0; font-family: sans-serif; }
-        #map { height: 100vh; width: 100%; } /* Карта на весь экран */
+        #map { height: 100vh; width: 100%; }
         .popup-content h3 { margin: 0 0 5px 0; color: #c0392b; }
         .popup-content p { margin: 5px 0; font-size: 14px; }
+
+        /* Меню */
+        #menu {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            z-index: 1000; /* выше карты и её контролов */
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            padding: 8px 0;
+            min-width: 230px;
+        }
+        #menu .menu-title {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #888;
+            padding: 4px 14px 8px;
+        }
+        #menu button {
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
+            border: none;
+            background: none;
+            text-align: left;
+            padding: 9px 14px;
+            font-size: 14px;
+            cursor: pointer;
+            color: #333;
+            border-left: 3px solid transparent;
+        }
+        #menu button:hover { background: #f2f2f2; }
+        #menu button.active {
+            background: #eaf2f8;
+            border-left-color: #c0392b;
+            color: #c0392b;
+            font-weight: bold;
+        }
+
+        /* На узких экранах меню можно свернуть кнопкой */
+        @media (max-width: 600px) {
+            #menu { min-width: 0; max-width: 260px; }
+        }
     </style>
 </head>
 <body>
-
     <div id="map"></div>
 
-    <!-- Подключаем библиотеку Leaflet -->
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    
+    <div id="menu">
+        <div class="menu-title">Катастрофы</div>
+        <button data-idx="0">Patriot Missile (1991)</button>
+        <button data-idx="1">Ariane 5 (1996)</button>
+        <button data-idx="2">Mars Climate Orbiter (1999)</button>
+        <button data-idx="3">Vancouver Stock Exchange (1982)</button>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+
     <script>
-        // 1. Инициализируем карту. [20, 0] — это центр мира (координаты)
         var map = L.map('map').setView([20, 0], 2);
 
-        // 2. Добавляем слой карты (картинку) от OpenStreetMap
-        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            maxZoom: 19,
-            attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-        }).addTo(map);
+        // Список подложек: если первая не грузится, Leaflet переключится на следующую.
+        var tileSources = [
+            {
+                url: 'https://tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png',
+                attr: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> × OSM France'
+            },
+            {
+                url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+                attr: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; CARTO'
+            },
+            {
+                url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
+                attr: 'Tiles &copy; Esri'
+            }
+        ];
 
-        // 3. Создаём функцию для добавления маркера с всплывающим окном
-        function addCatastrophe(lat, lng, title, description) {
-            var marker = L.marker([lat, lng]).addTo(map);
+        var currentIndex = 0;
+        var tileLayer = null;
+
+        function connectTiles() {
+            var src = tileSources[currentIndex];
+            if (tileLayer) map.removeLayer(tileLayer);
+
+            tileLayer = L.tileLayer(src.url, {
+                maxZoom: 19,
+                attribution: src.attr
+            }).addTo(map);
+
+            var errorCount = 0;
+            tileLayer.on('tileerror', function () {
+                errorCount++;
+                if (errorCount >= 5 && currentIndex < tileSources.length - 1) {
+                    currentIndex++;
+                    errorCount = 0;
+                    connectTiles();
+                }
+            });
+        }
+        connectTiles();
+
+        // Данные: сюда удобно добавлять новые точки — меню построится само
+        var catastrophes = [
+            {
+                lat: 26.4, lng: 50.1,
+                title: "Patriot Missile (1991)",
+                description: "Ошибка округления при переводе времени (0.343 сек) привела к промаху. Погибли 28 человек."
+            },
+            {
+                lat: 5.2, lng: -52.8,
+                title: "Ariane 5 (1996)",
+                description: "Переполнение 64-битного числа при конвертации в 16-битное. Ракета взорвалась через 37 секунд после старта."
+            },
+            {
+                lat: 28.5, lng: -80.6,
+                title: "Mars Climate Orbiter (1999)",
+                description: "Ошибка в единицах измерения (фунты vs ньютоны). Спутник стоимостью $327 млн сгорел в атмосфере Марса."
+            },
+            {
+                lat: 49.2, lng: -123.1,
+                title: "Vancouver Stock Exchange (1982)",
+                description: "Ошибка усечения (truncation) вместо округления. Индекс упал вдвое за 22 месяца."
+            }
+        ];
+
+        var markers = [];
+
+        catastrophes.forEach(function (c) {
+            var marker = L.marker([c.lat, c.lng]).addTo(map);
             marker.bindPopup(`
                 <div class="popup-content">
-                    <h3>${title}</h3>
-                    <p>${description}</p>
+                    <h3>${c.title}</h3>
+                    <p>${c.description}</p>
                 </div>
             `);
+            markers.push(marker);
+        });
+
+        // Позиционирование по пункту меню
+        function focusOn(idx) {
+            var c = catastrophes[idx];
+            var marker = markers[idx];
+
+            map.flyTo([c.lat, c.lng], 6, { duration: 1.2 }); // плавный полёт
+            marker.openPopup();
+
+            // Подсветка активного пункта
+            document.querySelectorAll('#menu button').forEach(function (btn, i) {
+                btn.classList.toggle('active', i === idx);
+            });
         }
 
-        // 4. Добавляем твои точки (координаты найдены в Википедии/картах)
-        
-        // Patriot Missile (Саудовская Аравия, 1991)
-        addCatastrophe(26.4, 50.1, "Patriot Missile (1991)", 
-            "Ошибка округления при переводе времени (0.343 сек) привела к промаху. Погибли 28 человек.");
+        document.querySelectorAll('#menu button').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                focusOn(parseInt(btn.dataset.idx, 10));
+            });
+        });
 
-        // Ariane 5 (Французская Гвиана, 1996)
-        addCatastrophe(5.2, -52.8, "Ariane 5 (1996)", 
-            "Переполнение 64-битного числа при конвертации в 16-битное. Ракета взорвалась через 37 секунд после старта.");
-
-        // Mars Climate Orbiter (Марс, 1999) — *Примечание: на карте Земли он не покажется, но для проекта можно поставить точку в NASA или сделать отдельную метку.*
-        // Для простоты ставим точку в космосе (0,0) или в штаб-квартире NASA.
-        addCatastrophe(28.5, -80.6, "Mars Climate Orbiter (1999)", 
-            "Ошибка в единицах измерения (фунты vs ньютоны). Спутник стоимостью $327 млн сгорел в атмосфере Марса.");
-
-        // Vancouver Stock Exchange (Канада, 1982)
-        addCatastrophe(49.2, -123.1, "Vancouver Stock Exchange (1982)", 
-            "Ошибка усечения (truncation) вместо округления. Индекс упал вдвое за 22 месяца.");
-
+        // Чтобы все 4 точки сразу были в кадре
+        map.fitBounds([
+            [5.2, -123.1],
+            [49.2, 50.1]
+        ], { padding: [40, 40] });
     </script>
 </body>
 </html>
