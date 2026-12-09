@@ -3,367 +3,611 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Математические ошибки, приведшие к катастрофам</title>
-
-    <!-- Подключаем стили Leaflet -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-
+    <titleМатематические Математические ошибки, приведшие к крупнейшим мировым катастрофам — Интерактивная карта</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Segoe UI', sans-serif; display: flex; height: 100vh; overflow: hidden; background: #1a1a2e; }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-        /* Боковая панель */
-        #sidebar {
-            width: 360px;
-            min-width: 360px;
-            background: linear-gradient(180deg, #16213e 0%, #0f3460 100%);
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0f1923;
             color: #e0e0e0;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 380px;
+            min-width: 380px;
+            background: linear-gradient(180deg, #1a2a3a 0%, #0f1923 100%);
+            border-right: 1px solid rgba(255, 255, 255, 0.06);
             display: flex;
             flex-direction: column;
-            box-shadow: 4px 0 20px rgba(0,0,0,0.4);
-            z-index: 1000;
+            overflow: hidden;
         }
 
-        #sidebar-header {
-            padding: 24px 20px 16px;
-            border-bottom: 1px solid rgba(255,255,255,0.1);
+        .sidebar-header {
+            padding: 28px 24px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
         }
 
-        #sidebar-header h1 {
-            font-size: 18px;
-            color: #e94560;
+        .sidebar-header h1 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #ffffff;
             margin-bottom: 6px;
-            letter-spacing: 0.5px;
+            letter-spacing: -0.02em;
         }
 
-        #sidebar-header p {
-            font-size: 12px;
-            color: #8899aa;
+        .sidebar-header p {
+            font-size: 0.82rem;
+            color: #7a8a9a;
+            font-weight: 400;
         }
 
-        #events-list {
+        .menu-list {
             flex: 1;
             overflow-y: auto;
             padding: 12px;
         }
 
-        #events-list::-webkit-scrollbar {
-            width: 6px;
-        }
-        #events-list::-webkit-scrollbar-track {
-            background: rgba(255,255,255,0.05);
-        }
-        #events-list::-webkit-scrollbar-thumb {
-            background: rgba(233,69,96,0.4);
-            border-radius: 3px;
+        .menu-list::-webkit-scrollbar {
+            width: 4px;
         }
 
-        .event-item {
-            padding: 14px 16px;
-            margin-bottom: 8px;
-            border-radius: 10px;
-            background: rgba(255,255,255,0.04);
-            border: 1px solid rgba(255,255,255,0.06);
+        .menu-list::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .menu-list::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 16px;
+            border-radius: 12px;
             cursor: pointer;
-            transition: all 0.3s ease;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .event-item::before {
-            content: '';
-            position: absolute;
-            left: 0;
-            top: 0;
-            bottom: 0;
-            width: 3px;
-            background: #e94560;
-            opacity: 0;
-            transition: opacity 0.3s ease;
-        }
-
-        .event-item:hover {
-            background: rgba(233,69,96,0.12);
-            border-color: rgba(233,69,96,0.3);
-            transform: translateX(4px);
-            box-shadow: 0 4px 15px rgba(233,69,96,0.15);
-        }
-
-        .event-item:hover::before {
-            opacity: 1;
-        }
-
-        .event-item.active {
-            background: rgba(233,69,96,0.18);
-            border-color: rgba(233,69,96,0.5);
-        }
-
-        .event-item.active::before {
-            opacity: 1;
-        }
-
-        .event-year {
-            font-size: 11px;
-            color: #e94560;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 1px;
+            transition: all 0.25s ease;
             margin-bottom: 4px;
+            border: 1px solid transparent;
         }
 
-        .event-title {
-            font-size: 15px;
+        .menu-item:hover {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(255, 255, 255, 0.06);
+        }
+
+        .menu-item.active {
+            background: rgba(59, 130, 246, 0.08);
+            border-color: rgba(59, 130, 246, 0.25);
+        }
+
+        .menu-item-icon {
+            width: 40px;
+            height: 40px;
+            min-width: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .menu-item.active .menu-item-icon {
+            background: rgba(59, 130, 246, 0.15);
+        }
+
+        .menu-item-content {
+            flex: 1;
+        }
+
+        .menu-item-title {
+            font-size: 0.88rem;
             font-weight: 600;
-            color: #ffffff;
-            margin-bottom: 6px;
+            color: #e8edf2;
+            margin-bottom: 4px;
+            line-height: 1.3;
         }
 
-        .event-desc {
-            font-size: 12px;
-            color: #8899aa;
-            line-height: 1.5;
+        .menu-item-meta {
+            font-size: 0.75rem;
+            color: #6b7b8a;
+            display: flex;
+            gap: 10px;
+            align-items: center;
         }
 
-        .event-location {
-            font-size: 11px;
-            color: #5a7a9a;
-            margin-top: 6px;
+        .menu-item-meta span {
             display: flex;
             align-items: center;
             gap: 4px;
         }
 
-        .event-location::before {
-            content: '📍';
-            font-size: 10px;
+        .severity-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 0.65rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
         }
 
-        /* Карта */
-        #map-container {
+        .severity-critical {
+            background: rgba(239, 68, 68, 0.15);
+            color: #f87171;
+        }
+
+        .severity-high {
+            background: rgba(245, 158, 11, 0.15);
+            color: #fbbf24;
+        }
+
+        .severity-medium {
+            background: rgba(59, 130, 246, 0.15);
+            color: #60a5fa;
+        }
+
+        /* Map Area */
+        .map-area {
+            flex: 1;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .map-toolbar {
+            padding: 16px 24px;
+            background: rgba(15, 25, 35, 0.9);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            backdrop-filter: blur(10px);
+            z-index: 10;
+        }
+
+        .map-toolbar-title {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #a0b0c0;
+        }
+
+        .map-toolbar-title strong {
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .map-container {
             flex: 1;
             position: relative;
         }
 
-        #map {
-            height: 100%;
+        .map-container iframe {
             width: 100%;
+            height: 100%;
+            border: none;
+            filter: saturate(0.85) contrast(1.05);
         }
 
-        /* Стиль для всплывающих окон */
-        .popup-content h3 {
-            margin: 0 0 5px 0;
-            color: #c0392b;
-            font-size: 16px;
-        }
-        .popup-content p {
-            margin: 5px 0;
-            font-size: 14px;
-            line-height: 1.4;
-        }
-
-        /* Подсвеченный маркер */
-        .highlighted-marker {
-            filter: drop-shadow(0 0 12px #e94560) drop-shadow(0 0 24px #e94560);
-            transform: scale(1.3);
-            transition: all 0.3s ease;
+        .map-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #1a2a3a 0%, #0f1923 50%, #1a2535 100%);
+            position: relative;
+            overflow: hidden;
         }
 
-        /* Кастомный маркер */
-        .custom-marker {
-            background: #e94560;
-            width: 14px;
-            height: 14px;
+        .map-placeholder::before {
+            content: '';
+            position: absolute;
+            width: 600px;
+            height: 600px;
             border-radius: 50%;
-            border: 3px solid #fff;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.4);
-            transition: all 0.3s ease;
-        }
-
-        .custom-marker.highlighted {
-            background: #ff6b6b;
-            width: 20px;
-            height: 20px;
-            border-color: #ffe66d;
-            box-shadow: 0 0 20px rgba(233,69,96,0.8), 0 0 40px rgba(233,69,96,0.4);
-            animation: pulse 1s infinite;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.05) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
         }
 
         @keyframes pulse {
-            0% { box-shadow: 0 0 20px rgba(233,69,96,0.8), 0 0 40px rgba(233,69,96,0.4); }
-            50% { box-shadow: 0 0 30px rgba(233,69,96,1), 0 0 60px rgba(233,69,96,0.6); }
-            100% { box-shadow: 0 0 20px rgba(233,69,96,0.8), 0 0 40px rgba(233,69,96,0.4); }
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 1; }
         }
 
-        /* Адаптив */
+        .map-placeholder-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.6;
+        }
+
+        .map-placeholder-text {
+            font-size: 1.1rem;
+            color: #5a6a7a;
+            font-weight: 400;
+        }
+
+        .map-placeholder-sub {
+            font-size: 0.85rem;
+            color: #3a4a5a;
+            margin-top: 8px;
+        }
+
+        /* Info Panel */
+        .info-panel {
+            position: absolute;
+            bottom: 24px;
+            left: 24px;
+            right: 24px;
+            background: rgba(15, 25, 35, 0.92);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 20px 24px;
+            display: none;
+            animation: slideUp 0.3s ease;
+        }
+
+        .info-panel.visible {
+            display: block;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .info-panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .info-panel-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .info-panel-close {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.06);
+            border: none;
+            color: #7a8a9a;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .info-panel-close:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+        }
+
+        .info-panel-description {
+            font-size: 0.82rem;
+            color: #8a9aaa;
+            line-height: 1.6;
+        }
+
+        .info-panel-stats {
+            display: flex;
+            gap: 24px;
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .info-stat {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .info-stat-value {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #e0e8f0;
+        }
+
+        .info-stat-label {
+            font-size: 0.7rem;
+            color: #5a6a7a;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Responsive */
         @media (max-width: 768px) {
-            body { flex-direction: column; }
-            #sidebar {
+            .container {
+                flex-direction: column;
+            }
+            .sidebar {
                 width: 100%;
                 min-width: 100%;
-                height: 40vh;
+                height: 45vh;
             }
-            #map-container { height: 60vh; }
+            .map-area {
+                height: 55vh;
+            }
         }
     </style>
 </head>
 <body>
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1>🌍 Международные катастрофы</h1>
+                <p>Выберите событие для отображения на карте</p>
+            </div>
+            <nav class="menu-list" id="menuList">
+                <!-- Menu items will be generated by JS -->
+            </nav>
+        </aside>
 
-    <!-- Боковая панель с событиями -->
-    <div id="sidebar">
-        <div id="sidebar-header">
-            <h1>⚠️ Математические катастрофы</h1>
-            <p>Наведите на событие, чтобы увидеть его на карте</p>
-        </div>
-        <div id="events-list"></div>
+        <!-- Map Area -->
+        <main class="map-area">
+            <div class="map-toolbar">
+                <div class="map-toolbar-title" id="toolbarTitle">
+                    Выберите катастрофу из списка
+                </div>
+            </div>
+            <div class="map-container" id="mapContainer">
+                <div class="map-placeholder" id="mapPlaceholder">
+                    <div class="map-placeholder-icon">🗺️</div>
+                    <div class="map-placeholder-text">Выберите катастрофу из меню</div>
+                    <div class="map-placeholder-sub">Точка события отобразится на карте Google Maps</div>
+                </div>
+            </div>
+
+            <!-- Info Panel -->
+            <div class="info-panel" id="infoPanel">
+                <div class="info-panel-header">
+                    <div class="info-panel-title" id="infoPanelTitle"></div>
+                    <button class="info-panel-close" onclick="closeInfoPanel()">✕</button>
+                </div>
+                <div class="info-panel-description" id="infoPanelDesc"></div>
+                <div class="info-panel-stats" id="infoPanelStats"></div>
+            </div>
+        </main>
     </div>
-
-    <!-- Карта -->
-    <div id="map-container">
-        <div id="map"></div>
-    </div>
-
-    <!-- Подключаем библиотеку Leaflet -->
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
     <script>
-        // 1. Инициализируем карту
-        var map = L.map('map').setView([20, 0], 2);
+        const disasters = [
+const catastrophes = [
+    {
+        id: 1,
+        title: "Гибель зонда Mars Climate Orbiter",
+        year: 1999,
+        location: "Марс (около планеты)",
+        icon: "🛰️",
+        severity: "critical",
+        lat: 10.7,
+        lng: -85.0,
+        zoom: 4,
+        description: "Зонд стоимостью $125 млн сгорел в атмосфере Марса, потому что одна команда писала силу тяги в фунт-силах, а другая ожидала ньютон-секунды. Разница в коэффициент 4,45 — и аппарат зашёл слишком низко.",
+        stats: { victims: "0 (потерян зонд)", zone: "Марс, 125 млн $", type: "Ошибка единиц измерения" }
+    },
+    {
+        id: 2,
+        title: "Взрыв ракеты Ariane 5 (полёт 501)",
+        year: 1996,
+        location: "Куру, Французская Гвиана",
+        icon: "🚀",
+        severity: "critical",
+        lat: 5.24,
+        lng: -52.77,
+        zoom: 6,
+        description: "Через 37 секунд после старта ракета с двумя спутниками на борту (плюс $370 млн) была уничтожена системой самоликвидации. Причина: 64-битное число с плавающей точкой конвертировалось в 16-битное целое и переполнилось — код из Ariane 4 просто не рассчитан на другую траекторию.",
+        stats: { victims: "0 (потеряна ракета)", zone: "$370 млн", type: "Переполнение числа" }
+    },
+    {
+        id: 3,
+        title: "Ракета Patriot не сбила «Скад» в Дахране",
+        year: 1991,
+        location: "Дахран, Саудовская Аравия",
+        icon: "💥",
+        severity: "critical",
+        lat: 26.28,
+        lng: 50.20,
+        zoom: 6,
+        description: "Радарная система Patriot отсчитывала время в десятых долях секунды, умножая их на очень грубое приближение 1/10 в двоичной системе. За 100 часов работы накопилась ошибка в 0,34 секунды — этого хватило, чтобы ракета «промахнулась» мимо скалда. Убитыми числятся 28 солдат.",
+        stats: { victims: "28 погибших", zone: "Американская база", type: "Ошибка округления чисел с плавающей точкой" }
+    },
+    {
+        id: 4,
+        title: "Обрушение платформы Sleipner A",
+        year: 1991,
+        location: "Северное море, Норвегия",
+        icon: "🏗️",
+        severity: "high",
+        lat: 58.36,
+        lng: 1.89,
+        zoom: 5,
+        description: "Бетонная нефтяная платформа затонула при погружении из-за неверной конечно-элементной модели: инженеры упростили сетку расчётов в критическом узле и не увидели, что напряжения там занижены почти вдвое. Ущерб — около $700 млн.",
+        stats: { victims: "0 (эвакуация прошла)", zone: "$700 млн", type: "Ошибка численного моделирования" }
+    },
+    {
+        id: 5,
+        title: "Обрушение моста Tacoma Narrows",
+        year: 1940,
+        location: "Такома, штат Вашингтон, США",
+        icon: "🌉",
+        severity: "high",
+        lat: 47.27,
+        lng: -122.55,
+        zoom: 6,
+        description: "Мост, прозванный «Галопирующей Жизнью», разрушился на ветру 42 мили в час: расчётчики не учли аэродинамические колебания (флаттер) и резонанс. Вердикт комиссии: «недостаточность инженерных знаний» — теперь это обязательный раздел в любом учебнике динамики конструкций.",
+        stats: { victims: "0 погибших", zone: "Мост, $6,4 млн", type: "Игнорирование резонанса и флаттера" }
+    },
+    {
+        id: 6,
+        title: "Крушение лайнеров de Havilland Comet",
+        year: 1954,
+        location: "Средиземное море (у острова Эльба)",
+        icon: "✈️",
+        severity: "critical",
+        lat: 43.00,
+        lng: 10.30,
+        zoom: 5,
+        description: "Первый в мире реактивный лайнер стал ломаться в воздухе: прямоугольные окна-иллюминаторы концентрировали напряжения в углах, а усталостные испытания не это не выявили. Математика трещин была просто «не посчитана» — после переосмысления авиаконструирования самолёты строят с круглыми окнами.",
+        stats: { victims: "56 погибших (два крушения)", zone: "Британский лайнер, 3 серии", type: "Неучтённая концентрация напряжений" }
+    },
+    {
+        id: 7,
+        title: "Обрушение переходов отеля Hyatt Regency",
+        year: 1981,
+        location: "Канзас-Сити, Миссури, США",
+        icon: "🏨",
+        severity: "critical",
+        lat: 39.06,
+        lng: -94.58,
+        zoom: 6,
+        description: "При изменении конструкции подвесов второй и четвёртый ярусы переходов стали опираться друг на друга — нагрузка на крепёж четвертого яруса выросла примерно вдвое, но пересчитана не была. Под ногами у гостей, пришедших на танцы, всё рухнуло за секунды.",
+        stats: { victims: "114 погибших, 216 раненых", zone: "Отельный лобби-атриум", type: "Ошибка в пересчёте нагрузок" }
+    },
+    {
+        id: 8,
+        title: "Катастрофа наводнения из-за ошибки в модели плотины «Банцяо»",
+        year: 1975,
+        location: "Провинция Хэнань, Китай",
+        icon: "🌊",
+        severity: "critical",
+        lat: 33.14,
+        lng: 113.19,
+        zoom: 5,
+        description: "Система плотин в Китае проектировалась с ограничениями по осадкам и «пятитысячелетнему» максимуму паводка — и тайфун Nina превысил расчётные параметры. Часть рухнувших плотин специалисты связывают именно с заниженными гидрологическими допущениями в проектных расчётах.",
+        stats: { victims: "сотни тысяч погибших (оценки расходятся)", zone: "62 плотины и резервуара", type: "Ошибочные расчётные допущения" }
+    },
+    {
+        id: 9,
+        title: "Шатание Лондонского моста тысячелетия",
+        year: 2000,
+        location: "Лондон, Великобритания",
+        icon: "🚶",
+        severity: "low",
+        lat: 51.51,
+        lng: -0.10,
+        zoom: 6,
+        description: "Пешеходный мост через Темзу открыли и… закрыли через два дня: толпа, шагающая в такт, вызвала неожиданное боковое раскачивание — эффект синхронного бокового возбуждения в расчётах не учитывался. Жертв нет, но мост пришлось переконструировать.",
+        stats: { victims: "0 погибших", zone: "Мост, £5 млн на доработку", type: "Неучтённый параметрический резонанс" }
+    },
+    {
+        id: 10,
+        title: "Мировой финансовый кризис 2008 года",
+        year: 2008,
+        location: "Уолл-стрит, Нью-Йорк, США (глобальные последствия)",
+        icon: "📉",
+        severity: "critical",
+        lat: 40.71,
+        lng: -74.01,
+        zoom: 5,
+        description: "Формула гауссовой копулы (известная как copula Дэвида Ли) сводила сложнейшую взаимозависимость рисков ипотечных бумаг к одной цифре корреляции — и гарантировала «безопасность» CDO. Когда рынок рухнул, корреляции взорвались, и даже хедж-фонды с «доказуемой» математикой понесли колоссальные потери.",
+        stats: { victims: "Миллионы потерявших работу и жильё", zone: "Глобальная экономика", type: "Ошибочная математическая модель риска" }
+    }
+];
 
-        // 2. Добавляем слой карты от OpenStreetMap
-        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            maxZoom: 19,
-            attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-        }).addTo(map);
-
-        // 3. Данные событий
-        var events = [
-            {
-                id: 1,
-                lat: 26.4,
-                lng: 50.1,
-                year: "1991",
-                title: "Patriot Missile",
-                location: "Дахран, Саудовская Аравия",
-                description: "Ошибка округления при переводе времени (0.343 сек) привела к промаху по скату Scud. Погибли 28 американских солдат."
-            },
-            {
-                id: 2,
-                lat: 5.2,
-                lng: -52.8,
-                year: "1996",
-                title: "Ariane 5",
-                location: "Космодром Куру, Французская Гвиана",
-                description: "Переполнение 64-битного числа при конвертации в 16-битное. Ракета взорвалась через 37 секунд после старта. Убыток — $370 млн."
-            },
-            {
-                id: 3,
-                lat: 28.5,
-                lng: -80.6,
-                year: "1999",
-                title: "Mars Climate Orbiter",
-                location: "Космический центр Кеннеди, Флорида, США",
-                description: "Ошибка в единицах измерения (фунт-сила·секунда vs ньютон·секунда). Спутник стоимостью $327 млн сгорел в атмосфере Марса."
-            },
-            {
-                id: 4,
-                lat: 49.2,
-                lng: -123.1,
-                year: "1982",
-                title: "Vancouver Stock Exchange",
-                location: "Ванкувер, Канада",
-                description: "Ошибка усечения (truncation) вместо округления при пересчёте индекса. Индекс упал с 1000 до ~500 за 22 месяца из-за накопления ошибок."
-            }
         ];
 
-        // 4. Хранилище маркеров
-        var markers = {};
+        // Generate menu
+        const menuList = document.getElementById('menuList');
+        disasters.forEach(disaster => {
+            const item = document.createElement('div');
+            item.className = 'menu-item';
+            item.dataset.id = disaster.id;
+            item.innerHTML = `
+                <div class="menu-item-icon">${disaster.icon}</div>
+                <div class="menu-item-content">
+                    <div class="menu-item-title">${disaster.title}</div>
+                    <div class="menu-item-meta">
+                        <span>📅 ${disaster.year}</span>
+                        <span>📍 ${disaster.location}</span>
+                        <span class="severity-badge severity-${disaster.severity}">${getSeverityLabel(disaster.severity)}</span>
+                    </div>
+                </div>
+            `;
+            item.addEventListener('click', () => selectDisaster(disaster.id));
+            menuList.appendChild(item);
+        });
 
-        // 5. Функция создания кастомной иконки
-        function createIcon(highlighted) {
-            return L.divIcon({
-                className: 'custom-marker' + (highlighted ? ' highlighted' : ''),
-                iconSize: [14, 14],
-                iconAnchor: [7, 7]
-            });
+        function getSeverityLabel(severity) {
+            switch(severity) {
+                case 'critical': return 'Критическая';
+                case 'high': return 'Высокая';
+                case 'medium': return 'Средняя';
+                default: return '';
+            }
         }
 
-        // 6. Добавляем маркеры на карту
-        events.forEach(function(event) {
-            var marker = L.marker([event.lat, event.lng], {
-                icon: createIcon(false)
-            }).addTo(map);
+        function selectDisaster(id) {
+            const disaster = disasters.find(d => d.id === id);
+            if (!disaster) return;
 
-            marker.bindPopup(`
-                <div class="popup-content">
-                    <h3>${event.title} (${event.year})</h3>
-                    <p>${event.description}</p>
+            // Update active state
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            document.querySelector(`.menu-item[data-id="${id}"]`).classList.add('active');
+
+            // Update toolbar
+            document.getElementById('toolbarTitle').innerHTML =
+                `<strong>${disaster.icon} ${disaster.title}</strong> — ${disaster.year}`;
+
+            // Show map
+            const mapContainer = document.getElementById('mapContainer');
+            const mapUrl = `https://maps.google.com/maps?q=${disaster.lat},${disaster.lng}&z=${disaster.zoom}&output=embed`;
+            mapContainer.innerHTML = `<iframe src="${mapUrl}" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>`;
+
+            // Show info panel
+            const infoPanel = document.getElementById('infoPanel');
+            document.getElementById('infoPanelTitle').textContent = `${disaster.icon} ${disaster.title} (${disaster.year})`;
+            document.getElementById('infoPanelDesc').textContent = disaster.description;
+
+            const statsContainer = document.getElementById('infoPanelStats');
+            statsContainer.innerHTML = `
+                <div class="info-stat">
+                    <div class="info-stat-value">${disaster.stats.victims}</div>
+                    <div class="info-stat-label">Жертвы</div>
                 </div>
-            `);
-
-            markers[event.id] = marker;
-        });
-
-        // 7. Генерируем список событий в боковой панели
-        var eventsList = document.getElementById('events-list');
-
-        events.forEach(function(event) {
-            var item = document.createElement('div');
-            item.className = 'event-item';
-            item.dataset.id = event.id;
-            item.innerHTML = `
-                <div class="event-year">${event.year}</div>
-                <div class="event-title">${event.title}</div>
-                <div class="event-desc">${event.description.substring(0, 80)}...</div>
-                <div class="event-location">${event.location}</div>
+                <div class="info-stat">
+                    <div class="info-stat-value">${disaster.stats.zone}</div>
+                    <div class="info-stat-label">Зона</div>
+                </div>
+                <div class="info-stat">
+                    <div class="info-stat-value">${disaster.stats.type}</div>
+                    <div class="info-stat-label">Тип</div>
+                </div>
             `;
+            infoPanel.classList.add('visible');
+        }
 
-            // При наведении — подсвечиваем маркер
-            item.addEventListener('mouseenter', function() {
-                var markerId = parseInt(this.dataset.id);
-                var marker = markers[markerId];
-
-                // Подсвечиваем иконку маркера
-                marker.setIcon(createIcon(true));
-
-                // Открываем popup
-                marker.openPopup();
-
-                // Плавно перемещаем карту к маркеру
-                map.panTo([event.lat, event.lng]);
-
-                // Добавляем класс active к элементу
-                this.classList.add('active');
-            });
-
-            // При уходе мыши — убираем подсветку
-            item.addEventListener('mouseleave', function() {
-                var markerId = parseInt(this.dataset.id);
-                var marker = markers[markerId];
-
-                // Убираем подсветку иконки
-                marker.setIcon(createIcon(false));
-
-                // Закрываем popup
-                marker.closePopup();
-
-                // Убираем класс active
-                this.classList.remove('active');
-            });
-
-            // При клике — приближаем к маркеру
-            item.addEventListener('click', function() {
-                var markerId = parseInt(this.dataset.id);
-                var marker = markers[markerId];
-
-                map.flyTo([event.lat, event.lng], 8, {
-                    duration: 1.5
-                });
-
-                marker.openPopup();
-            });
-
-            eventsList.appendChild(item);
-        });
+        function closeInfoPanel() {
+            document.getElementById('infoPanel').classList.remove('visible');
+        }
     </script>
 </body>
 </html>
